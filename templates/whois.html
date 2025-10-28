@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}WHOIS Sorgula - Domain Manager{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="mb-4 text-center">
+                <i class="bi bi-search"></i> WHOIS Sorgula
+            </h1>
+
+            <!-- Bilgilendirme -->
+            <div class="whois-info mb-4">
+                <h5><i class="bi bi-info-circle"></i> Nasıl Çalışır?</h5>
+                <ul class="mb-0">
+                    <li>Domain adını girin (örn: <code>google.com</code>)</li>
+                    <li>WHOIS sorgusu otomatik olarak yapılır</li>
+                    <li>Registrar, oluşturma tarihi, bitiş tarihi gibi bilgiler alınır</li>
+                    <li>Domain otomatik olarak veritabanına kaydedilir</li>
+                </ul>
+            </div>
+
+            <!-- Form -->
+            <div class="card p-4 shadow-lg">
+                <form method="POST" id="whoisForm">
+                    <div class="mb-4">
+                        <label for="domain_name" class="form-label">
+                            <i class="bi bi-globe2"></i> Domain Adı
+                        </label>
+                        <input type="text" 
+                               id="domain_name" 
+                               name="domain_name" 
+                               class="form-control form-control-lg" 
+                               placeholder="ornek.com"
+                               value="{{ domain_name or '' }}"
+                               required 
+                               pattern="[a-zA-Z0-9.-]+"
+                               title="Geçerli bir domain adı girin">
+                        <div class="form-text text-light">
+                            Sadece domain adını girin, http:// veya www. eklemeyin
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                            <i class="bi bi-search"></i> WHOIS Sorgusu Yap ve Ekle
+                        </button>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-light">
+                            <i class="bi bi-arrow-left"></i> Domain Listesine Dön
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Örnekler -->
+            <div class="card p-3 mt-4" style="background: rgba(59, 130, 246, 0.1); border-color: var(--accent-blue);">
+                <h6 class="mb-2"><i class="bi bi-lightbulb"></i> Örnek Domain Adları:</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-outline-info" onclick="setDomain('google.com')">google.com</button>
+                    <button class="btn btn-sm btn-outline-info" onclick="setDomain('github.com')">github.com</button>
+                    <button class="btn btn-sm btn-outline-info" onclick="setDomain('stackoverflow.com')">stackoverflow.com</button>
+                </div>
+            </div>
+
+            <!-- Uyarı -->
+            <div class="alert alert-warning mt-4">
+                <i class="bi bi-exclamation-triangle"></i>
+                <strong>Not:</strong> WHOIS sorguları birkaç saniye sürebilir. Lütfen bekleyin ve sayfayı yenilemeyin.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function setDomain(domain) {
+    document.getElementById('domain_name').value = domain;
+}
+
+document.getElementById('whoisForm').addEventListener('submit', function(e) {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sorgulanıyor...';
+});
+</script>
+{% endblock %}

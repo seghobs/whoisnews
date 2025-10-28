@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+
+{% block title %}Domain Listesi - Domain Manager{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4 text-center">
+        <i class="bi bi-globe"></i> Domain Listesi
+    </h1>
+
+    <!-- Gelişmiş Filtreleme Paneli -->
+    <div class="card p-4 mb-4" id="filterPanel">
+        <div class="row g-3">
+            <!-- Arama -->
+            <div class="col-md-6">
+                <label class="form-label"><i class="bi bi-search"></i> Domain Ara</label>
+                <input type="text" id="searchInput" class="form-control" placeholder="Örn: google.com">
+            </div>
+            
+            <!-- Registrar Filtresi -->
+            <div class="col-md-6">
+                <label class="form-label"><i class="bi bi-building"></i> Registrar</label>
+                <select id="registrarFilter" class="form-select">
+                    <option value="all">Tüm Registrar'lar</option>
+                </select>
+            </div>
+            
+            <!-- Sıralama -->
+            <div class="col-md-4">
+                <label class="form-label"><i class="bi bi-sort-down"></i> Sıralama</label>
+                <select id="sortFilter" class="form-select">
+                    <option value="newest">En Yeni Eklenenler</option>
+                    <option value="oldest">En Eski Eklenenler</option>
+                    <option value="expiring_soon">En Az Kalan Süre</option>
+                    <option value="expiring_late">En Fazla Kalan Süre</option>
+                    <option value="name_asc">A-Z (Domain Adı)</option>
+                    <option value="name_desc">Z-A (Domain Adı)</option>
+                </select>
+            </div>
+            
+            <!-- Durum Filtresi -->
+            <div class="col-md-4">
+                <label class="form-label"><i class="bi bi-shield-check"></i> Durum</label>
+                <select id="statusFilter" class="form-select">
+                    <option value="all">Tüm Durumlar</option>
+                    <option value="safe">✅ Güvende (90+ gün)</option>
+                    <option value="warning">⚠️ Uyarı (31-90 gün)</option>
+                    <option value="danger">❌ Kritik (0-30 gün)</option>
+                    <option value="expired">⏱️ Süresi Dolmuş</option>
+                </select>
+            </div>
+            
+            <!-- Gün Aralığı -->
+            <div class="col-md-4">
+                <label class="form-label"><i class="bi bi-calendar-range"></i> Kalan Gün Aralığı</label>
+                <div class="input-group">
+                    <input type="number" id="daysMin" class="form-control" placeholder="Min">
+                    <span class="input-group-text">-</span>
+                    <input type="number" id="daysMax" class="form-control" placeholder="Max">
+                </div>
+            </div>
+            
+            <!-- Butonlar -->
+            <div class="col-12 text-end">
+                <button id="resetFilters" class="btn btn-outline-light me-2">
+                    <i class="bi bi-arrow-counterclockwise"></i> Sıfırla
+                </button>
+                <a href="{{ url_for('whois_lookup') }}" class="btn btn-success">
+                    <i class="bi bi-plus-circle"></i> Yeni Domain Ekle
+                </a>
+                <span id="filterCount" class="badge bg-info ms-2" style="font-size: 1rem; padding: 8px 12px;"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Domain Tablosu -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-globe2"></i> Domain</th>
+                    <th><i class="bi bi-calendar-event"></i> Yenileme</th>
+                    <th><i class="bi bi-hourglass-split"></i> Kalan Gün</th>
+                    <th><i class="bi bi-building"></i> Registrar</th>
+                    <th><i class="bi bi-server"></i> Barındırıcı</th>
+                    <th><i class="bi bi-calendar-check"></i> Oluşturulma</th>
+                    <th><i class="bi bi-shield-check"></i> Durum</th>
+                    <th class="text-center"><i class="bi bi-gear"></i> İşlemler</th>
+                </tr>
+            </thead>
+            <tbody id="domainsTableBody">
+                <!-- AJAX ile doldurulacak -->
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Yüklenme Durumu -->
+    <div id="loadingSpinner" class="text-center py-5" style="display: none;">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Yüklenyor...</span>
+        </div>
+        <p class="mt-3 text-muted">Domainler yükleniyor...</p>
+    </div>
+    
+    <!-- Boş Durum -->
+    <div id="emptyState" class="alert alert-info text-center" style="display: none;">
+        <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+        <h4 class="mt-3">Sonuç bulunamadı</h4>
+        <p>Filtreleme kriterlerinize uygun domain bulunamadı.</p>
+    </div>
+
+    <!-- İstatistikler -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card p-3">
+                <div class="row text-center" id="statsContainer">
+                    <div class="col-md-3">
+                        <h4 class="text-primary" id="totalCount">0</h4>
+                        <p class="text-muted mb-0">Toplam Domain</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h4 class="text-danger" id="dangerCount">0</h4>
+                        <p class="text-muted mb-0">30 Gün İçinde</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h2 class="text-warning mb-2" style="font-weight: 700; font-size: 2.5rem;" id="warningCount">0</h2>
+                        <p class="text-muted mb-0" style="font-size: 0.95rem; font-weight: 500;">90 Gün İçinde</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h2 class="text-success mb-2" style="font-weight: 700; font-size: 2.5rem;" id="safeCount">0</h2>
+                        <p class="text-muted mb-0" style="font-size: 0.95rem; font-weight: 500;">Güvende</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let debounceTimer;
+
+// Sayfa yüklenince registrar'ları al ve domainleri yükle
+window.addEventListener('DOMContentLoaded', function() {
+    loadRegistrars();
+    loadDomains();
+});
+
+// Registrar'ları yükle
+async function loadRegistrars() {
+    try {
+        const response = await fetch('/api/registrars');
+        const registrars = await response.json();
+        const select = document.getElementById('registrarFilter');
+        
+        registrars.forEach(reg => {
+            const option = document.createElement('option');
+            option.value = reg;
+            option.textContent = reg;
+            select.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Registrar yüklenemedi:', error);
+    }
+}
+
+// Domainleri yükle
+async function loadDomains() {
+    const searchInput = document.getElementById('searchInput').value;
+    const sortFilter = document.getElementById('sortFilter').value;
+    const registrarFilter = document.getElementById('registrarFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    const daysMin = document.getElementById('daysMin').value;
+    const daysMax = document.getElementById('daysMax').value;
+    
+    // Yüklenme göstergesi
+    document.getElementById('loadingSpinner').style.display = 'block';
+    document.getElementById('emptyState').style.display = 'none';
+    document.querySelector('.table-responsive').style.display = 'none';
+    
+    // API parametreleri
+    const params = new URLSearchParams();
+    if (searchInput) params.append('search', searchInput);
+    if (sortFilter) params.append('sort', sortFilter);
+    if (registrarFilter && registrarFilter !== 'all') params.append('registrar', registrarFilter);
+    if (statusFilter && statusFilter !== 'all') params.append('status', statusFilter);
+    if (daysMin) params.append('days_min', daysMin);
+    if (daysMax) params.append('days_max', daysMax);
+    
+    try {
+        const response = await fetch(`/api/domains?${params.toString()}`);
+        const domains = await response.json();
+        
+        // Yüklenme göstergesi gizle
+        document.getElementById('loadingSpinner').style.display = 'none';
+        
+        if (domains.length === 0) {
+            document.getElementById('emptyState').style.display = 'block';
+            document.querySelector('.table-responsive').style.display = 'none';
+        } else {
+            document.getElementById('emptyState').style.display = 'none';
+            document.querySelector('.table-responsive').style.display = 'block';
+            renderDomains(domains);
+        }
+        
+        updateStats(domains);
+        document.getElementById('filterCount').textContent = `${domains.length} sonuç`;
+        
+    } catch (error) {
+        console.error('Domainler yüklenemedi:', error);
+        document.getElementById('loadingSpinner').style.display = 'none';
+        alert('Bir hata oluştu, lütfen sayfayı yenileyin.');
+    }
+}
+
+// Domainleri render et
+function renderDomains(domains) {
+    const tbody = document.getElementById('domainsTableBody');
+    tbody.innerHTML = '';
+    
+    domains.forEach(domain => {
+        const tr = document.createElement('tr');
+        
+        // Kalan gün badge'i
+        let daysHtml = '<span class="text-muted">-</span>';
+        if (domain.days_until_expiration !== null) {
+            const days = domain.days_until_expiration;
+            const statusClass = domain.status_class;
+            
+            if (days < 0) {
+                daysHtml = `<span class="days-left days-${statusClass}"><i class="bi bi-x-circle"></i> ${Math.abs(days)} gün önce doldu</span>`;
+            } else {
+                daysHtml = `<span class="days-left days-${statusClass}"><i class="bi bi-clock"></i> ${days} gün</span>`;
+            }
+        }
+        
+        tr.innerHTML = `
+            <td><strong>${domain.domain_name}</strong></td>
+            <td>${domain.renewal_date}</td>
+            <td>${daysHtml}</td>
+            <td>${domain.registrar}</td>
+            <td>${domain.hosting_provider}</td>
+            <td>${domain.creation_date}</td>
+            <td><small class="text-muted" style="font-size: 0.75rem;">${domain.status}</small></td>
+            <td class="text-center">
+                <a href="/refresh/${domain.id}" 
+                   class="btn btn-info btn-sm" 
+                   title="WHOIS Yenile"
+                   onclick="return confirm('${domain.domain_name} için WHOIS bilgileri güncellensin mi?')">
+                    <i class="bi bi-arrow-clockwise"></i> WHOIS Yenile
+                </a>
+            </td>
+        `;
+        
+        tbody.appendChild(tr);
+    });
+}
+
+// İstatistikleri güncelle
+function updateStats(domains) {
+    let totalCount = domains.length;
+    let dangerCount = 0;
+    let warningCount = 0;
+    let safeCount = 0;
+    
+    domains.forEach(domain => {
+        const days = domain.days_until_expiration;
+        if (days !== null) {
+            if (days < 0) {
+                // Dolmuş
+            } else if (days <= 30) {
+                dangerCount++;
+                warningCount++; // 30 gün içinde olanlar 90 gün içinde de sayılır
+            } else if (days <= 90) {
+                warningCount++;
+            } else {
+                safeCount++;
+            }
+        }
+    });
+    
+    document.getElementById('totalCount').textContent = totalCount;
+    document.getElementById('dangerCount').textContent = dangerCount;
+    document.getElementById('warningCount').textContent = warningCount;
+    document.getElementById('safeCount').textContent = safeCount;
+}
+
+// Event listener'lar
+document.getElementById('searchInput').addEventListener('input', function() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(loadDomains, 300);
+});
+
+document.getElementById('sortFilter').addEventListener('change', loadDomains);
+document.getElementById('registrarFilter').addEventListener('change', loadDomains);
+document.getElementById('statusFilter').addEventListener('change', loadDomains);
+
+document.getElementById('daysMin').addEventListener('input', function() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(loadDomains, 500);
+});
+
+document.getElementById('daysMax').addEventListener('input', function() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(loadDomains, 500);
+});
+
+// Sıfırlama butonu
+document.getElementById('resetFilters').addEventListener('click', function() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('sortFilter').value = 'newest';
+    document.getElementById('registrarFilter').value = 'all';
+    document.getElementById('statusFilter').value = 'all';
+    document.getElementById('daysMin').value = '';
+    document.getElementById('daysMax').value = '';
+    loadDomains();
+});
+
+// Toast Bildirim Sistemi
+let notificationQueue = [];
+let lastNotificationTime = 0;
+let shownDomains = new Set();
+
+function showToast(title, message, type = 'info', icon = 'bi-bell-fill') {
+    const toast = document.getElementById('domainToast');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastBody = document.getElementById('toastBody');
+    const toastIcon = document.getElementById('toastIcon');
+    
+    // Toast tipine göre class ekle
+    toast.className = 'toast';
+    if (type !== 'info') {
+        toast.classList.add(`toast-${type}`);
+    }
+    
+    // İçerik güncelle
+    toastTitle.textContent = title;
+    toastBody.innerHTML = message;
+    toastIcon.className = `bi ${icon} me-2`;
+    
+    // Toast'u göster
+    const bsToast = new bootstrap.Toast(toast, {
+        autohide: true,
+        delay: 6000
+    });
+    bsToast.show();
+}
+
+function checkDomainExpirations(domains) {
+    const now = Date.now();
+    
+    // 3 dakikadan kısa süre geçtiyse bildirim gösterme
+    if (now - lastNotificationTime < 180000) {
+        return;
+    }
+    
+    // Kritik domainleri bul (30 gün içinde)
+    const criticalDomains = domains.filter(d => 
+        d.days_until_expiration !== null && 
+        d.days_until_expiration >= 0 && 
+        d.days_until_expiration <= 30 &&
+        !shownDomains.has(d.domain_name)
+    ).sort((a, b) => a.days_until_expiration - b.days_until_expiration);
+    
+    // Uyarı domainleri bul (31-90 gün)
+    const warningDomains = domains.filter(d => 
+        d.days_until_expiration !== null && 
+        d.days_until_expiration > 30 && 
+        d.days_until_expiration <= 90 &&
+        !shownDomains.has(d.domain_name)
+    ).sort((a, b) => a.days_until_expiration - b.days_until_expiration);
+    
+    // Dolmuş domainler
+    const expiredDomains = domains.filter(d => 
+        d.days_until_expiration !== null && 
+        d.days_until_expiration < 0 &&
+        !shownDomains.has(d.domain_name)
+    );
+    
+    // Bildirim mesajlarını hazırla
+    const notifications = [
+        {
+            title: '⚠️ Kritik Uyarı!',
+            getMessage: (d) => `<strong>${d.domain_name}</strong> alan adı <span class="badge bg-danger">${d.days_until_expiration} gün</span> sonra dolacak! Hemen yenileme yapın.`,
+            type: 'danger',
+            icon: 'bi-exclamation-triangle-fill',
+            domains: criticalDomains.slice(0, 1)
+        },
+        {
+            title: '🔔 Yenileme Zamanı',
+            getMessage: (d) => `<strong>${d.domain_name}</strong> için <span class="badge bg-warning text-dark">${d.days_until_expiration} gün</span> kaldı. Yenilemeyi unutmayın!`,
+            type: 'warning',
+            icon: 'bi-clock-fill',
+            domains: warningDomains.slice(0, 1)
+        },
+        {
+            title: '⏱️ Süresi Doldu!',
+            getMessage: (d) => `<strong>${d.domain_name}</strong> alan adının süresi <span class="badge bg-dark">${Math.abs(d.days_until_expiration)} gün önce</span> doldu!`,
+            type: 'danger',
+            icon: 'bi-x-circle-fill',
+            domains: expiredDomains.slice(0, 1)
+        }
+    ];
+    
+    // İlginç istatistikler
+    if (domains.length > 0 && Math.random() > 0.7) {
+        const oldestDomain = domains.reduce((oldest, d) => 
+            d.creation_date && (!oldest.creation_date || d.creation_date < oldest.creation_date) ? d : oldest
+        , {});
+        
+        if (oldestDomain.domain_name && !shownDomains.has('stat_oldest')) {
+            notifications.push({
+                title: '🏆 En Eski Domain',
+                getMessage: () => `En eski domainınız <strong>${oldestDomain.domain_name}</strong> - ${oldestDomain.creation_date} tarihinden beri aktif!`,
+                type: 'info',
+                icon: 'bi-trophy-fill',
+                domains: [{ domain_name: 'stat_oldest' }]
+            });
+        }
+    }
+    
+    // Önem sırasına göre bildirim göster
+    for (const notif of notifications) {
+        if (notif.domains.length > 0) {
+            const domain = notif.domains[0];
+            showToast(notif.title, notif.getMessage(domain), notif.type, notif.icon);
+            shownDomains.add(domain.domain_name);
+            lastNotificationTime = now;
+            break; // Sadece bir bildirim göster
+        }
+    }
+    
+    // Bellek temizliği - 1 saatten eski kayıtları sil
+    if (shownDomains.size > 100) {
+        shownDomains.clear();
+    }
+}
+
+// Periyodik bildirim kontrolü - 3 dakikada bir
+setInterval(async function() {
+    try {
+        const response = await fetch('/api/domains?sort=expiring_soon');
+        const domains = await response.json();
+        checkDomainExpirations(domains);
+    } catch (error) {
+        console.error('Bildirim kontrolü hatası:', error);
+    }
+}, 180000); // 3 dakika = 180000 ms
+
+// Sayfa yüklenince ilk bildirimi 10 saniye sonra göster
+setTimeout(async function() {
+    try {
+        const response = await fetch('/api/domains?sort=expiring_soon');
+        const domains = await response.json();
+        checkDomainExpirations(domains);
+    } catch (error) {
+        console.error('Bildirim kontrolü hatası:', error);
+    }
+}, 10000); // 10 saniye
+</script>
+{% endblock %}

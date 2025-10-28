@@ -1,0 +1,465 @@
+:root {
+    --gradient-start: #0f0c29;
+    --gradient-mid: #302b63;
+    --gradient-end: #24243e;
+    --accent-purple: #a855f7;
+    --accent-blue: #3b82f6;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --card-bg: rgba(30, 27, 75, 0.6);
+    --card-border: rgba(168, 85, 247, 0.3);
+}
+
+body {
+    background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-mid) 50%, var(--gradient-end) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: var(--text-primary);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Card ve Panel Stilleri */
+.card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--card-border);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 48px rgba(168, 85, 247, 0.4);
+}
+
+/* Header */
+h1, h2, h3 {
+    background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+    text-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+}
+
+/* Form Kontrolleri */
+.form-control, .form-select {
+    background: rgba(15, 12, 41, 0.7);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    background: rgba(15, 12, 41, 0.9);
+    border-color: var(--accent-purple);
+    box-shadow: 0 0 0 0.25rem rgba(168, 85, 247, 0.25);
+    color: var(--text-primary);
+}
+
+.form-control::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.6;
+}
+
+/* Butonlar */
+.btn {
+    border-radius: 10px;
+    padding: 10px 24px;
+    font-weight: 600;
+    border: none;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(168, 85, 247, 0.6);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(16, 185, 129, 0.6);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #06b6d4, #0891b2);
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+/* Table Stilleri */
+.table-responsive {
+    background: var(--card-bg) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--card-border);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.table {
+    color: var(--text-primary) !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    margin-bottom: 0;
+}
+
+/* Bootstrap override - tablo satırları için */
+.table > :not(caption) > * > * {
+    background-color: transparent !important;
+}
+
+.table thead {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(59, 130, 246, 0.3));
+    border: none;
+}
+
+.table thead th {
+    border: none;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 15px;
+    color: rgba(248, 250, 252, 0.95) !important;
+}
+
+.table thead th i {
+    color: rgba(248, 250, 252, 0.9) !important;
+}
+
+.table tbody tr {
+    background: rgba(30, 27, 75, 0.4);
+    border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+    transition: all 0.3s ease;
+}
+
+.table tbody tr:hover {
+    background: rgba(168, 85, 247, 0.2);
+    transform: scale(1.01);
+}
+
+.table tbody td {
+    padding: 15px;
+    vertical-align: middle;
+    border: none;
+    color: rgba(248, 250, 252, 0.9) !important;
+}
+
+.table tbody td strong {
+    color: rgba(248, 250, 252, 0.95) !important;
+}
+
+.table tbody td small,
+.table tbody td .text-muted {
+    color: rgba(203, 213, 225, 0.7) !important;
+}
+
+/* Durum Badge'leri */
+.days-left {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    letter-spacing: 0.5px;
+}
+
+.days-safe {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.days-warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+
+.days-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    animation: pulse 2s infinite;
+}
+
+.days-expired {
+    background: linear-gradient(135deg, #1f2937, #111827);
+    color: #ef4444;
+    border: 2px solid #ef4444;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* Alert Stilleri */
+.alert {
+    border-radius: 10px;
+    border: 2px solid;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    color: #ffffff !important;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(5, 150, 105, 0.3));
+    border-color: rgba(16, 185, 129, 0.6);
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(220, 38, 38, 0.3));
+    border-color: rgba(239, 68, 68, 0.6);
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(217, 119, 6, 0.3));
+    border-color: rgba(245, 158, 11, 0.6);
+}
+
+.alert-info {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.3));
+    border-color: rgba(59, 130, 246, 0.6);
+}
+
+.alert .bi {
+    font-size: 1.2rem;
+    margin-right: 8px;
+}
+
+/* Form Label */
+.form-label {
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* Whois Info Card */
+.whois-info {
+    background: rgba(168, 85, 247, 0.1);
+    border-left: 4px solid var(--accent-purple);
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+/* İstatistik Sayıları */
+.text-primary {
+    color: #60a5fa !important;
+    text-shadow: 0 0 10px rgba(96, 165, 250, 0.5);
+}
+
+.text-danger {
+    color: #f87171 !important;
+    text-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+}
+
+.text-warning {
+    color: #fbbf24 !important;
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+.text-success {
+    color: #4ade80 !important;
+    text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+}
+
+.text-muted {
+    color: #cbd5e1 !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .table {
+        font-size: 0.85rem;
+    }
+    
+    .btn-sm {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+    }
+    
+    h1 {
+        font-size: 1.8rem;
+    }
+}
+
+/* Filtreleme Paneli */
+#filterPanel .form-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: rgba(248, 250, 252, 0.9) !important;
+}
+
+#filterPanel .input-group-text {
+    background: rgba(15, 12, 41, 0.7);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    color: var(--text-primary);
+}
+
+#filterCount {
+    background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)) !important;
+    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+    animation: pulse-soft 2s infinite;
+}
+
+@keyframes pulse-soft {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* Yüklenme Spinner */
+#loadingSpinner .spinner-border {
+    border-width: 4px;
+}
+
+/* Boş Durum */
+#emptyState {
+    background: rgba(59, 130, 246, 0.1) !important;
+    border-color: var(--accent-blue) !important;
+}
+
+/* Toast Bildirimleri */
+.toast {
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.98), rgba(48, 43, 99, 0.98)) !important;
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(168, 85, 247, 0.5);
+    box-shadow: 0 8px 32px rgba(168, 85, 247, 0.4), 0 0 60px rgba(168, 85, 247, 0.2);
+    border-radius: 15px;
+    min-width: 350px;
+    animation: slideInRight 0.4s ease-out;
+}
+
+.toast-header {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(59, 130, 246, 0.3)) !important;
+    border-bottom: 1px solid rgba(168, 85, 247, 0.3) !important;
+    color: rgba(248, 250, 252, 0.95) !important;
+    border-radius: 13px 13px 0 0 !important;
+}
+
+.toast-header i {
+    color: var(--accent-purple);
+    font-size: 1.2rem;
+    animation: bellRing 2s ease-in-out infinite;
+}
+
+.toast-header .btn-close {
+    filter: invert(1) brightness(2);
+}
+
+.toast-body {
+    color: rgba(248, 250, 252, 0.9) !important;
+    font-size: 0.95rem;
+    padding: 15px;
+}
+
+/* Toast varyasyonları */
+.toast.toast-danger {
+    border-color: rgba(239, 68, 68, 0.6);
+    box-shadow: 0 8px 32px rgba(239, 68, 68, 0.4), 0 0 60px rgba(239, 68, 68, 0.2);
+}
+
+.toast.toast-danger .toast-header {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(220, 38, 38, 0.3)) !important;
+}
+
+.toast.toast-danger .toast-header i {
+    color: #ef4444;
+}
+
+.toast.toast-warning {
+    border-color: rgba(245, 158, 11, 0.6);
+    box-shadow: 0 8px 32px rgba(245, 158, 11, 0.4), 0 0 60px rgba(245, 158, 11, 0.2);
+}
+
+.toast.toast-warning .toast-header {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(217, 119, 6, 0.3)) !important;
+}
+
+.toast.toast-warning .toast-header i {
+    color: #f59e0b;
+}
+
+.toast.toast-info {
+    border-color: rgba(59, 130, 246, 0.6);
+    box-shadow: 0 8px 32px rgba(59, 130, 246, 0.4), 0 0 60px rgba(59, 130, 246, 0.2);
+}
+
+.toast.toast-info .toast-header {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.3)) !important;
+}
+
+.toast.toast-info .toast-header i {
+    color: #3b82f6;
+}
+
+/* Animasyonlar */
+@keyframes slideInRight {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes bellRing {
+    0%, 100% { transform: rotate(0deg); }
+    10%, 30% { transform: rotate(-10deg); }
+    20%, 40% { transform: rotate(10deg); }
+    50% { transform: rotate(0deg); }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--gradient-start);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-purple);
+}

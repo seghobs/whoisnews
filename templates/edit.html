@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}{{ domain.domain_name }} - Düzenle{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="mb-4 text-center">
+                <i class="bi bi-pencil"></i> Domain Düzenle
+            </h1>
+
+            <!-- Domain Bilgi Kartı -->
+            <div class="card p-3 mb-4" style="background: rgba(168, 85, 247, 0.1); border-color: var(--accent-purple);">
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-globe2"></i> Domain:</strong> {{ domain.domain_name }}
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <strong><i class="bi bi-calendar-plus"></i> Eklenme:</strong> 
+                        {{ domain.created_at.strftime('%d.%m.%Y %H:%M') if domain.created_at else '-' }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Düzenleme Formu -->
+            <div class="card p-4 shadow-lg">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="domain_name" class="form-label">
+                            <i class="bi bi-globe2"></i> Domain Adı
+                        </label>
+                        <input type="text" 
+                               id="domain_name" 
+                               name="domain_name" 
+                               class="form-control" 
+                               value="{{ domain.domain_name }}"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="renewal_date" class="form-label">
+                            <i class="bi bi-calendar-event"></i> Yenileme Tarihi
+                        </label>
+                        <input type="date" 
+                               id="renewal_date" 
+                               name="renewal_date" 
+                               class="form-control" 
+                               value="{{ domain.renewal_date.strftime('%Y-%m-%d') if domain.renewal_date else '' }}"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="hosting_provider" class="form-label">
+                            <i class="bi bi-server"></i> Barındırıcı
+                        </label>
+                        <input type="text" 
+                               id="hosting_provider" 
+                               name="hosting_provider" 
+                               class="form-control" 
+                               value="{{ domain.hosting_provider or '' }}"
+                               placeholder="Cloudflare, AWS, vb.">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="registrar" class="form-label">
+                            <i class="bi bi-building"></i> Registrar (Satıcı)
+                        </label>
+                        <input type="text" 
+                               id="registrar" 
+                               name="registrar" 
+                               class="form-control" 
+                               value="{{ domain.registrar or '' }}"
+                               placeholder="Namecheap, GoDaddy, vb.">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">
+                            <i class="bi bi-card-text"></i> Notlar
+                        </label>
+                        <textarea id="notes" 
+                                  name="notes" 
+                                  class="form-control" 
+                                  rows="4"
+                                  placeholder="Domain ile ilgili notlarınız...">{{ domain.notes or '' }}</textarea>
+                    </div>
+
+                    <!-- WHOIS Bilgileri (Salt Okunur) -->
+                    {% if domain.name_servers or domain.status %}
+                    <div class="card p-3 mb-3" style="background: rgba(59, 130, 246, 0.1); border-color: var(--accent-blue);">
+                        <h6 class="mb-2"><i class="bi bi-info-circle"></i> WHOIS Bilgileri (Salt Okunur)</h6>
+                        
+                        {% if domain.creation_date %}
+                        <div class="mb-2">
+                            <small class="text-muted">Oluşturulma Tarihi:</small>
+                            <br>{{ domain.creation_date.strftime('%d.%m.%Y') }}
+                        </div>
+                        {% endif %}
+
+                        {% if domain.expiration_date %}
+                        <div class="mb-2">
+                            <small class="text-muted">Bitiş Tarihi:</small>
+                            <br>{{ domain.expiration_date.strftime('%d.%m.%Y') }}
+                        </div>
+                        {% endif %}
+
+                        {% if domain.name_servers %}
+                        <div class="mb-2">
+                            <small class="text-muted">Name Servers:</small>
+                            <br><code>{{ domain.name_servers }}</code>
+                        </div>
+                        {% endif %}
+
+                        {% if domain.status %}
+                        <div>
+                            <small class="text-muted">Status:</small>
+                            <br><small>{{ domain.status }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between gap-2">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-light">
+                            <i class="bi bi-arrow-left"></i> İptal
+                        </a>
+                        <div>
+                            <a href="{{ url_for('refresh_whois', id=domain.id) }}" 
+                               class="btn btn-info me-2"
+                               onclick="return confirm('WHOIS bilgileri güncellensin mi? Bu işlem birkaç saniye sürebilir.')">
+                                <i class="bi bi-arrow-clockwise"></i> WHOIS Yenile
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Güncelle
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
